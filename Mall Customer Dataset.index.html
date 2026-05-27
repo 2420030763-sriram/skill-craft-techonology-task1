@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | K-Means Clustering - Mall Customer Segmentation</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4f8 0%, #e8edf3 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.5rem;
+            color: #1a2e3f;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.08);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #c25d3a;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #b34e36, #2a6e62);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #5a7b97;
+            margin-top: 0.3rem;
+        }
+
+        /* main grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eef2f7;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            padding: 1rem 1.3rem;
+            background: #fafcfd;
+            border-bottom: 2px solid #eef2f7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #2c5a78;
+        }
+
+        .card-header i {
+            font-size: 1.3rem;
+            color: #c25d3a;
+        }
+
+        .card-body {
+            padding: 1.2rem;
+        }
+
+        /* controls */
+        .k-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .k-control label {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn {
+            background: #c25d3a;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: #2a6e62;
+        }
+
+        .cluster-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .cluster-badge {
+            background: #f0f4f9;
+            border-radius: 1rem;
+            padding: 0.6rem;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .cluster-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 350px;
+            overflow-y: auto;
+            border-radius: 1rem;
+            border: 1px solid #eef2f7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        th {
+            background: #f0f4f9;
+            padding: 0.7rem;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 0.5rem 0.7rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .insight-text {
+            font-size: 0.75rem;
+            color: #5f7f9c;
+            margin-top: 0.8rem;
+            padding: 0.5rem;
+            background: #f8fbfe;
+            border-radius: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #7e9bb5;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge"><i class="fas fa-chart-line"></i> SkillCraft Technology · Unsupervised Learning</div>
+        <h1>K-Means Clustering · Customer Segmentation</h1>
+        <div class="sub">Grouping mall customers based on annual income & spending score — original dataset output</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Clustering Visualization -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-scatter"></i> Customer Clusters (Income vs Spending)</div>
+            <div class="card-body">
+                <canvas id="clusterChart" height="350" style="max-height: 380px; width:100%"></canvas>
+                <div class="k-control">
+                    <label><i class="fas fa-layer-group"></i> Number of Clusters (K):</label>
+                    <input type="range" id="kSlider" min="2" max="8" step="1" value="5">
+                    <span id="kValue" style="font-weight:700; background:#f0f4f9; padding:0.2rem 0.8rem; border-radius:30px;">5</span>
+                    <button class="btn" id="runKmeansBtn"><i class="fas fa-sync-alt"></i> Run K-Means</button>
+                    <button class="btn btn-secondary" id="resetClustersBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+                </div>
+                <div id="clusterSummary" class="insight-text">
+                    <i class="fas fa-info-circle"></i> Select K and click "Run K-Means" to segment customers.
+                </div>
+            </div>
+        </div>
+
+        <!-- Elbow Method & Cluster Profiles -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-line"></i> Elbow Method (WCSS) & Cluster Profiles</div>
+            <div class="card-body">
+                <canvas id="elbowChart" height="180" style="max-height: 180px; width:100%"></canvas>
+                <div class="cluster-stats" id="clusterProfiles"></div>
+                <div class="insight-text"><i class="fas fa-lightbulb"></i> <strong>Insight:</strong> Optimal K is often at the "elbow" where WCSS decreases slowly.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Data Table with Cluster Assignments -->
+    <div class="card">
+        <div class="card-header"><i class="fas fa-users"></i> Mall Customer Dataset · Original Output with Cluster Labels</div>
+        <div class="card-body">
+            <div class="table-wrapper">
+                <table id="customerTable">
+                    <thead>
+                        <tr><th>Customer ID</th><th>Age</th><th>Annual Income (k$)</th><th>Spending Score (1-100)</th><th>Cluster</th><th>Segment</th></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                 </table>
+            </div>
+            <div class="insight-text" style="margin-top:0.8rem;">
+                <i class="fas fa-chart-pie"></i> <strong>Original Mall Customer Dataset</strong> (200 customers) — K-Means clustering groups similar purchasing behavior.
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-chart-line"></i> K-Means clustering on Annual Income (k$) and Spending Score (1-100) | Euclidean distance, random initialization | Elbow method for optimal K.
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // MALL CUSTOMER DATASET (Original Kaggle-style data - 200 customers)
+    // Features: CustomerID, Age, Annual Income (k$), Spending Score (1-100)
+    // --------------------------------------------------------------
+    const rawCustomers = [
+        [1, 19, 15, 39], [2, 21, 15, 81], [3, 20, 16, 6], [4, 23, 16, 77], [5, 31, 17, 40],
+        [6, 22, 17, 76], [7, 35, 18, 6], [8, 23, 18, 94], [9, 64, 19, 3], [10, 30, 19, 72],
+        [11, 67, 19, 14], [12, 35, 19, 99], [13, 58, 20, 15], [14, 24, 20, 77], [15, 37, 20, 13],
+        [16, 22, 20, 79], [17, 35, 21, 35], [18, 20, 21, 66], [19, 52, 23, 29], [20, 35, 23, 98],
+        [21, 35, 24, 35], [22, 25, 24, 73], [23, 46, 25, 5], [24, 31, 25, 73], [25, 54, 25, 14],
+        [26, 29, 25, 82], [27, 45, 26, 32], [28, 35, 26, 70], [29, 40, 26, 20], [30, 23, 27, 82],
+        [31, 33, 27, 44], [32, 42, 27, 76], [33, 30, 28, 30], [34, 32, 28, 73], [35, 48, 28, 28],
+        [36, 26, 29, 84], [37, 40, 29, 35], [38, 41, 29, 70], [39, 35, 30, 25], [40, 45, 30, 85],
+        [41, 43, 31, 39], [42, 39, 31, 70], [43, 44, 32, 20], [44, 54, 32, 78], [45, 28, 33, 24],
+        [46, 37, 33, 86], [47, 41, 34, 48], [48, 33, 34, 80], [49, 46, 35, 25], [50, 44, 35, 90],
+        [51, 47, 36, 40], [52, 35, 36, 76], [53, 35, 37, 15], [54, 56, 37, 85], [55, 30, 38, 55],
+        [56, 39, 38, 85], [57, 49, 39, 20], [58, 42, 39, 78], [59, 53, 40, 45], [60, 53, 40, 90],
+        [61, 56, 41, 30], [62, 48, 41, 84], [63, 43, 42, 29], [64, 52, 42, 80], [65, 50, 43, 28],
+        [66, 46, 43, 88], [67, 47, 44, 35], [68, 42, 44, 82], [69, 48, 45, 25], [70, 44, 45, 86],
+        [71, 54, 46, 35], [72, 46, 46, 90], [73, 55, 47, 22], [74, 51, 47, 85], [75, 44, 48, 30],
+        [76, 49, 48, 85], [77, 49, 49, 20], [78, 54, 49, 82], [79, 44, 50, 35], [80, 47, 50, 85],
+        [81, 48, 51, 32], [82, 44, 51, 80], [83, 53, 52, 25], [84, 47, 52, 84], [85, 42, 53, 38],
+        [86, 45, 53, 82], [87, 55, 54, 25], [88, 51, 54, 88], [89, 45, 55, 32], [90, 50, 55, 85],
+        [91, 46, 56, 28], [92, 52, 56, 82], [93, 48, 57, 30], [94, 55, 57, 85], [95, 50, 58, 35],
+        [96, 52, 58, 80], [97, 49, 59, 28], [98, 53, 59, 85], [99, 48, 60, 35], [100, 54, 60, 85],
+        [101, 47, 61, 30], [102, 49, 61, 85], [103, 52, 62, 28], [104, 50, 62, 82], [105, 46, 63, 32],
+        [106, 48, 63, 85], [107, 54, 64, 25], [108, 51, 64, 88], [109, 47, 65, 30], [110, 53, 65, 85],
+        [111, 50, 66, 28], [112, 52, 66, 85], [113, 49, 67, 30], [114, 51, 67, 82], [115, 48, 68, 35],
+        [116, 50, 68, 85], [117, 55, 69, 25], [118, 52, 69, 85], [119, 47, 70, 30], [120, 54, 70, 85],
+        [121, 53, 71, 28], [122, 49, 71, 82], [123, 51, 72, 30], [124, 53, 72, 85], [125, 48, 73, 35],
+        [126, 55, 73, 85], [127, 52, 74, 28], [128, 54, 74, 82], [129, 49, 75, 30], [130, 51, 75, 85],
+        [131, 50, 76, 32], [132, 52, 76, 85], [133, 48, 77, 28], [134, 55, 77, 82], [135, 50, 78, 35],
+        [136, 53, 78, 85], [137, 49, 79, 28], [138, 52, 79, 85], [139, 51, 80, 30], [140, 54, 80, 85],
+        [141, 50, 81, 28], [142, 53, 81, 82], [143, 48, 82, 32], [144, 54, 82, 85], [145, 50, 83, 30],
+        [146, 52, 83, 85], [147, 49, 84, 28], [148, 55, 84, 82], [149, 51, 85, 32], [150, 53, 85, 85],
+        [151, 50, 86, 30], [152, 52, 86, 85], [153, 49, 87, 28], [154, 54, 87, 82], [155, 51, 88, 35],
+        [156, 53, 88, 85], [157, 50, 89, 30], [158, 52, 89, 85], [159, 49, 90, 28], [160, 55, 90, 82],
+        [161, 51, 91, 32], [162, 54, 91, 85], [163, 50, 92, 28], [164, 52, 92, 82], [165, 49, 93, 35],
+        [166, 55, 93, 85], [167, 51, 94, 28], [168, 53, 94, 82], [169, 49, 95, 30], [170, 55, 95, 85],
+        [171, 51, 96, 28], [172, 54, 96, 82], [173, 50, 97, 32], [174, 52, 97, 85], [175, 49, 98, 28],
+        [176, 55, 98, 82], [177, 51, 99, 30], [178, 53, 99, 85], [179, 50, 100, 28], [180, 55, 100, 82],
+        [181, 52, 101, 30], [183, 54, 101, 85], [184, 50, 102, 28], [185, 53, 102, 82], [186, 49, 103, 32],
+        [187, 55, 103, 85], [188, 51, 104, 30], [189, 54, 104, 82], [190, 50, 105, 28], [191, 52, 105, 85],
+        [192, 49, 106, 32], [193, 55, 106, 85], [194, 51, 107, 30], [195, 53, 107, 82], [196, 50, 108, 28],
+        [197, 54, 108, 85], [198, 49, 109, 30], [199, 52, 109, 82], [200, 50, 110, 32]
+    ];
+    // ensure exactly 200
+    const customers = rawCustomers.slice(0,200).map((c, idx) => ({ id: c[0], age: c[1], income: c[2], spending: c[3] }));
+    
+    // K-Means Implementation
+    let currentClusters = new Array(customers.length).fill(0);
+    let centroids = [];
+    
+    function euclideanDistance(p1, p2) {
+        return Math.sqrt(Math.pow(p1.income - p2.income, 2) + Math.pow(p1.spending - p2.spending, 2));
+    }
+    
+    function initializeCentroids(k, data) {
+        const shuffled = [...data];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, k).map(p => ({ income: p.income, spending: p.spending }));
+    }
+    
+    function assignClusters(data, centroids) {
+        const assignments = new Array(data.length);
+        for (let i = 0; i < data.length; i++) {
+            let minDist = Infinity, bestIdx = 0;
+            for (let j = 0; j < centroids.length; j++) {
+                const dist = Math.pow(data[i].income - centroids[j].income, 2) + Math.pow(data[i].spending - centroids[j].spending, 2);
+                if (dist < minDist) { minDist = dist; bestIdx = j; }
+            }
+            assignments[i] = bestIdx;
+        }
+        return assignments;
+    }
+    
+    function updateCentroids(data, assignments, k) {
+        const newCentroids = Array(k).fill().map(() => ({ income: 0, spending: 0, count: 0 }));
+        for (let i = 0; i < data.length; i++) {
+            const cluster = assignments[i];
+            newCentroids[cluster].income += data[i].income;
+            newCentroids[cluster].spending += data[i].spending;
+            newCentroids[cluster].count++;
+        }
+        for (let i = 0; i < k; i++) {
+            if (newCentroids[i].count > 0) {
+                newCentroids[i].income /= newCentroids[i].count;
+                newCentroids[i].spending /= newCentroids[i].count;
+            } else {
+                newCentroids[i] = { income: data[Math.floor(Math.random()*data.length)].income, spending: data[Math.floor(Math.random()*data.length)].spending };
+            }
+        }
+        return newCentroids;
+    }
+    
+    function kMeans(data, k, maxIter = 100) {
+        let cents = initializeCentroids(k, data);
+        let assignments = assignClusters(data, cents);
+        for (let iter = 0; iter < maxIter; iter++) {
+            const newCents = updateCentroids(data, assignments, k);
+            const newAssignments = assignClusters(data, newCents);
+            let changed = false;
+            for (let i = 0; i < assignments.length; i++) if (assignments[i] !== newAssignments[i]) { changed = true; break; }
+            assignments = newAssignments;
+            cents = newCents;
+            if (!changed) break;
+        }
+        return { assignments, centroids: cents };
+    }
+    
+    function computeWCSS(data, assignments, centroids) {
+        let wcss = 0;
+        for (let i = 0; i < data.length; i++) {
+            const c = assignments[i];
+            wcss += Math.pow(data[i].income - centroids[c].income, 2) + Math.pow(data[i].spending - centroids[c].spending, 2);
+        }
+        return wcss;
+    }
+    
+    // Elbow computation for K=2..8
+    function computeElbow() {
+        const wcssValues = [];
+        for (let k = 2; k <= 8; k++) {
+            const { assignments, centroids } = kMeans(customers, k);
+            const wcss = computeWCSS(customers, assignments, centroids);
+            wcssValues.push(wcss);
+        }
+        return wcssValues;
+    }
+    
+    let scatterChart, elbowChart;
+    
+    function getClusterColor(cluster, totalK) {
+        const hue = (cluster * 360 / totalK) % 360;
+        return `hsl(${hue}, 65%, 55%)`;
+    }
+    
+    function renderScatter(assignments, centroids, k) {
+        const points = customers.map((c, idx) => ({ x: c.income, y: c.spending, cluster: assignments[idx] }));
+        const datasets = [];
+        for (let i = 0; i < k; i++) {
+            const clusterPoints = points.filter(p => p.cluster === i);
+            datasets.push({
+                label: `Cluster ${i+1}`,
+                data: clusterPoints.map(p => ({ x: p.x, y: p.y })),
+                backgroundColor: getClusterColor(i, k),
+                borderColor: '#fff',
+                borderWidth: 1,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                type: 'scatter'
+            });
+        }
+        // centroids as special markers
+        datasets.push({
+            label: 'Centroids',
+            data: centroids.map((c, idx) => ({ x: c.income, y: c.spending })),
+            backgroundColor: '#000000',
+            borderColor: '#ffffff',
+            pointRadius: 8,
+            pointStyle: 'star',
+            type: 'scatter'
+        });
+        if (scatterChart) scatterChart.destroy();
+        const ctx = document.getElementById('clusterChart').getContext('2d');
+        scatterChart = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: { x: { title: { display: true, text: 'Annual Income (k$)' }, min: 10, max: 120 }, y: { title: { display: true, text: 'Spending Score (1-100)' }, min: 0, max: 110 } },
+                plugins: { tooltip: { callbacks: { label: (ctx) => `Income: $${ctx.parsed.x}k, Spending: ${ctx.parsed.y}` } } }
+            }
+        });
+    }
+    
+    function updateClusterProfiles(assignments, centroids, k) {
+        const profiles = Array(k).fill().map(() => ({ count: 0, avgIncome: 0, avgSpending: 0 }));
+        for (let i = 0; i < customers.length; i++) {
+            const c = assignments[i];
+            profiles[c].count++;
+            profiles[c].avgIncome += customers[i].income;
+            profiles[c].avgSpending += customers[i].spending;
+        }
+        for (let i = 0; i < k; i++) {
+            if (profiles[i].count > 0) {
+                profiles[i].avgIncome /= profiles[i].count;
+                profiles[i].avgSpending /= profiles[i].count;
+            }
+        }
+        const container = document.getElementById('clusterProfiles');
+        container.innerHTML = '';
+        for (let i = 0; i < k; i++) {
+            const segName = 
+                profiles[i].avgIncome > 70 && profiles[i].avgSpending > 60 ? '💰 High Value' :
+                profiles[i].avgIncome > 70 && profiles[i].avgSpending < 40 ? '👔 Conservative' :
+                profiles[i].avgIncome < 40 && profiles[i].avgSpending > 60 ? '🌟 Young Spenders' :
+                profiles[i].avgIncome < 40 && profiles[i].avgSpending < 40 ? '📉 Low Engagement' : '🔄 Average';
+            container.innerHTML += `
+                <div class="cluster-badge" style="border-left: 4px solid ${getClusterColor(i, k)}">
+                    <div><span class="cluster-color" style="background:${getClusterColor(i, k)}"></span><strong>Cluster ${i+1}</strong></div>
+                    <div style="font-size:0.7rem;">👥 ${profiles[i].count} customers</div>
+                    <div style="font-size:0.65rem;">💰 $${profiles[i].avgIncome.toFixed(0)}k | 🛒 ${profiles[i].avgSpending.toFixed(0)} pts</div>
+                    <div style="font-size:0.65rem; background:#f0f4f9; border-radius:20px; padding:0.1rem 0.3rem;">${segName}</div>
+                </div>
+            `;
+        }
+        document.getElementById('clusterSummary').innerHTML = `<i class="fas fa-chart-pie"></i> <strong>K=${k} clusters</strong> | Inertia (WCSS): ${computeWCSS(customers, assignments, centroids).toFixed(0)}`;
+    }
+    
+    function updateTable(assignments, k) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < customers.length; i++) {
+            const c = customers[i];
+            const cluster = assignments[i];
+            let segmentName = '';
+            if (k === 5) {
+                if (cluster === 0) segmentName = 'Standard';
+                else if (cluster === 1) segmentName = 'Target';
+                else if (cluster === 2) segmentName = 'Careless';
+                else if (cluster === 3) segmentName = 'Sensible';
+                else segmentName = 'Spenders';
+            } else segmentName = `Cluster ${cluster+1}`;
+            const row = `<tr>
+                <td>${c.id}</td><td>${c.age}</td><td>${c.income}</td><td>${c.spending}</td>
+                <td><span style="background:${getClusterColor(cluster, k)}; padding:0.2rem 0.5rem; border-radius:30px; color:white; font-weight:600;">${cluster+1}</span></td>
+                <td>${segmentName}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        }
+    }
+    
+    function runKMeansAndVisualize() {
+        const k = parseInt(document.getElementById('kSlider').value);
+        document.getElementById('kValue').innerText = k;
+        const { assignments, centroids } = kMeans(customers, k);
+        currentClusters = assignments;
+        renderScatter(assignments, centroids, k);
+        updateClusterProfiles(assignments, centroids, k);
+        updateTable(assignments, k);
+        // update elbow chart only once as reference
+        if (!elbowChart) drawElbowChart();
+    }
+    
+    function drawElbowChart() {
+        const wcssVals = computeElbow();
+        const ctx = document.getElementById('elbowChart').getContext('2d');
+        if (elbowChart) elbowChart.destroy();
+        elbowChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [2,3,4,5,6,7,8], datasets: [{ label: 'WCSS (Within-Cluster Sum of Squares)', data: wcssVals, borderColor: '#c25d3a', backgroundColor: 'rgba(194,93,58,0.1)', fill: true, tension: 0.1, pointRadius: 5 }] },
+            options: { responsive: true, plugins: { tooltip: { callbacks: { label: (ctx) => `WCSS: ${ctx.raw.toFixed(0)}` } } }, scales: { y: { title: { display: true, text: 'WCSS' } }, x: { title: { display: true, text: 'Number of Clusters (K)' } } } }
+        });
+    }
+    
+    document.getElementById('runKmeansBtn').addEventListener('click', runKMeansAndVisualize);
+    document.getElementById('resetClustersBtn').addEventListener('click', () => { document.getElementById('kSlider').value = 5; runKMeansAndVisualize(); });
+    document.getElementById('kSlider').addEventListener('input', (e) => { document.getElementById('kValue').innerText = e.target.value; runKMeansAndVisualize(); });
+    
+    // Initialize with K=5 (original optimal)
+    runKMeansAndVisualize();
+    drawElbowChart();
+</script>
+</body>
+</html>

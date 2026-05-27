@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch Web Application</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins', sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:
+      linear-gradient(rgba(10,10,30,0.85), rgba(10,10,30,0.9)),
+      url('https://images.unsplash.com/photo-1506744038136-46273834b3fb');
+      background-size:cover;
+      background-position:center;
+      overflow:hidden;
+      color:white;
+    }
+
+    /* ================= CONTAINER ================= */
+
+    .container{
+      width:420px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(15px);
+      border:1px solid rgba(255,255,255,0.15);
+      border-radius:25px;
+      padding:40px 30px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* ================= TITLE ================= */
+
+    .title{
+      margin-bottom:25px;
+    }
+
+    .title h1{
+      font-size:42px;
+      color:#ff4b5c;
+      letter-spacing:2px;
+    }
+
+    .title p{
+      margin-top:10px;
+      color:#ddd;
+      font-size:15px;
+    }
+
+    /* ================= ICON ================= */
+
+    .icon{
+      font-size:75px;
+      margin-bottom:25px;
+      color:#ffffff;
+      animation:pulse 2s infinite;
+    }
+
+    @keyframes pulse{
+      0%{
+        transform:scale(1);
+      }
+      50%{
+        transform:scale(1.08);
+      }
+      100%{
+        transform:scale(1);
+      }
+    }
+
+    /* ================= TIME ================= */
+
+    .time{
+      font-size:55px;
+      font-weight:600;
+      margin-bottom:30px;
+      letter-spacing:3px;
+      text-shadow:0 0 15px rgba(255,255,255,0.5);
+    }
+
+    /* ================= BUTTONS ================= */
+
+    .buttons{
+      display:flex;
+      justify-content:center;
+      gap:15px;
+      flex-wrap:wrap;
+      margin-bottom:30px;
+    }
+
+    .buttons button{
+      padding:14px 22px;
+      border:none;
+      border-radius:50px;
+      font-size:16px;
+      font-weight:500;
+      cursor:pointer;
+      transition:0.4s;
+      color:white;
+    }
+
+    .start{
+      background:#00c853;
+    }
+
+    .pause{
+      background:#ff9800;
+    }
+
+    .reset{
+      background:#ff1744;
+    }
+
+    .lap{
+      background:#2979ff;
+    }
+
+    .buttons button:hover{
+      transform:translateY(-5px) scale(1.05);
+      box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    /* ================= LAPS ================= */
+
+    .laps{
+      max-height:220px;
+      overflow-y:auto;
+      text-align:left;
+      padding-right:5px;
+    }
+
+    .laps::-webkit-scrollbar{
+      width:5px;
+    }
+
+    .laps::-webkit-scrollbar-thumb{
+      background:#ff4b5c;
+      border-radius:10px;
+    }
+
+    .lap-item{
+      background:rgba(255,255,255,0.08);
+      padding:12px 15px;
+      border-radius:10px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      animation:slide 0.3s ease;
+    }
+
+    @keyframes slide{
+      from{
+        opacity:0;
+        transform:translateX(-20px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    .lap-item span{
+      color:#fff;
+      font-size:15px;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media(max-width:500px){
+
+      .container{
+        width:92%;
+        padding:30px 20px;
+      }
+
+      .time{
+        font-size:40px;
+      }
+
+      .buttons button{
+        width:100%;
+      }
+
+      .title h1{
+        font-size:32px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= STOPWATCH ================= -->
+
+  <div class="container">
+
+    <div class="title">
+      <h1>TASK 02</h1>
+      <p>STOPWATCH WEB APPLICATION</p>
+    </div>
+
+    <div class="icon">
+      <i class="fa-regular fa-clock"></i>
+    </div>
+
+    <!-- TIME DISPLAY -->
+    <div class="time" id="display">
+      00:00:00
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="buttons">
+
+      <button class="start" onclick="startStopwatch()">
+        <i class="fa-solid fa-play"></i> Start
+      </button>
+
+      <button class="pause" onclick="pauseStopwatch()">
+        <i class="fa-solid fa-pause"></i> Pause
+      </button>
+
+      <button class="reset" onclick="resetStopwatch()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+
+      <button class="lap" onclick="recordLap()">
+        <i class="fa-solid fa-flag"></i> Lap
+      </button>
+
+    </div>
+
+    <!-- LAPS -->
+    <div class="laps" id="laps"></div>
+
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+
+  <script>
+
+    let timer;
+    let seconds = 0;
+    let minutes = 0;
+    let hours = 0;
+    let running = false;
+    let lapCounter = 1;
+
+    const display = document.getElementById("display");
+    const lapsContainer = document.getElementById("laps");
+
+    // START
+
+    function startStopwatch(){
+
+      if(!running){
+
+        running = true;
+
+        timer = setInterval(() => {
+
+          seconds++;
+
+          if(seconds === 60){
+            seconds = 0;
+            minutes++;
+          }
+
+          if(minutes === 60){
+            minutes = 0;
+            hours++;
+          }
+
+          updateDisplay();
+
+        }, 1000);
+
+      }
+
+    }
+
+    // PAUSE
+
+    function pauseStopwatch(){
+
+      clearInterval(timer);
+      running = false;
+
+    }
+
+    // RESET
+
+    function resetStopwatch(){
+
+      clearInterval(timer);
+
+      running = false;
+
+      seconds = 0;
+      minutes = 0;
+      hours = 0;
+
+      lapCounter = 1;
+
+      updateDisplay();
+
+      lapsContainer.innerHTML = "";
+
+    }
+
+    // UPDATE DISPLAY
+
+    function updateDisplay(){
+
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+
+      display.innerHTML = `${h}:${m}:${s}`;
+
+    }
+
+    // LAP FUNCTION
+
+    function recordLap(){
+
+      if(hours === 0 && minutes === 0 && seconds === 0){
+        return;
+      }
+
+      const lapItem = document.createElement("div");
+
+      lapItem.classList.add("lap-item");
+
+      lapItem.innerHTML = `
+        <span>Lap ${lapCounter}</span>
+        <span>${display.innerHTML}</span>
+      `;
+
+      lapsContainer.prepend(lapItem);
+
+      lapCounter++;
+
+    }
+
+  </script>
+
+</body>
+</html>

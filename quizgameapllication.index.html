@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>✨ QuizCraft – Interactive Challenge ✨</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f0f4ff 0%, #d9e2fb 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* main game card */
+    .quiz-container {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(2px);
+      border-radius: 3rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* header with score + progress */
+    .quiz-header {
+      background: #1e2a5e;
+      padding: 1.2rem 2rem;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .quiz-title {
+      font-weight: 700;
+      font-size: 1.7rem;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #ffffff, #c0e0ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .score-badge {
+      background: #ffd966;
+      color: #1e2a5e;
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.05), 0 5px 12px rgba(0,0,0,0.1);
+    }
+
+    .progress-area {
+      background: #eef2ff;
+      padding: 0.6rem 2rem;
+      border-bottom: 1px solid rgba(30,42,94,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 600;
+      color: #2c3e66;
+    }
+
+    .question-counter {
+      font-size: 0.9rem;
+      background: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 50px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* main question card */
+    .quiz-main {
+      padding: 2rem 2rem 2rem 2rem;
+    }
+
+    .question-text {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+      color: #0f1b3a;
+      border-left: 6px solid #ffb347;
+      padding-left: 1.2rem;
+    }
+
+    /* options grid + types */
+    .options-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-item {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      border: 1.5px solid #e2e8f0;
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.3rem;
+      gap: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .option-item:hover {
+      background: #f8fafd;
+      border-color: #a0b8e0;
+      transform: scale(0.99);
+      box-shadow: 0 8px 18px -8px rgba(0,0,0,0.1);
+    }
+
+    /* selected active style */
+    .option-selected {
+      background: #eef2ff;
+      border-color: #3b5bdb;
+      box-shadow: 0 4px 12px rgba(59,91,219,0.2);
+    }
+
+    .option-prefix {
+      font-weight: 800;
+      background: #eef2ff;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 60px;
+      color: #1e2a5e;
+    }
+
+    .option-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1f2a48;
+      flex: 1;
+    }
+
+    /* fill-blank specific */
+    .fill-blank-input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 1.5rem;
+      border: 1.5px solid #e2e8f0;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .fill-blank-input:focus {
+      border-color: #ffb347;
+      box-shadow: 0 0 0 3px rgba(255,180,71,0.2);
+    }
+
+    .multi-hint {
+      font-size: 0.75rem;
+      color: #5e6f8d;
+      margin-top: -0.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      padding-left: 0.3rem;
+    }
+
+    /* navigation buttons */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      border: none;
+      background: #eef2ff;
+      padding: 0.8rem 1.8rem;
+      border-radius: 3rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #1e2a5e;
+    }
+
+    button.primary {
+      background: #2d3e7c;
+      color: white;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    button.primary:hover {
+      background: #1e2a5e;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    /* result screen */
+    .result-screen {
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e2a5e, #ffb347);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 1rem 0;
+    }
+
+    .result-message {
+      font-size: 1.4rem;
+      margin-bottom: 2rem;
+      color: #1f2a48;
+    }
+
+    .restart-btn {
+      background: #ffb347;
+      color: #1e2a5e;
+      font-size: 1.2rem;
+      padding: 0.9rem 2.2rem;
+      font-weight: 800;
+    }
+
+    hr {
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 550px) {
+      .quiz-container {
+        border-radius: 1.8rem;
+      }
+      .question-text {
+        font-size: 1.3rem;
+      }
+      .quiz-main {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="quiz-container" id="quizRoot">
+  <!-- dynamic content injected via js -->
+</div>
+
+<script>
+  // ------------------- QUIZ DATA -------------------
+  // Mix of question types: single, multi-select, fill-in-the-blanks
+  const QUESTIONS = [
+    { // 0: Single Select
+      id: 0,
+      text: "What is the capital of France?",
+      type: "single",
+      options: ["Berlin", "Madrid", "Paris", "Lisbon"],
+      correct: ["Paris"]          // array for uniform checking
+    },
+    { // 1: Multi-Select (select all that apply)
+      id: 1,
+      text: "Which of the following are programming languages? (Select all that apply)",
+      type: "multi",
+      options: ["HTML", "Python", "CSS", "JavaScript"],
+      correct: ["Python", "JavaScript"]
+    },
+    { // 2: Fill in the blanks
+      id: 2,
+      text: "Complete the sentence: ______ is known as the 'Red Planet'.",
+      type: "fill",
+      correct: ["Mars", "mars", "MARS"]   // case-insensitive match
+    },
+    { // 3: Single Select
+      id: 3,
+      text: "Who wrote 'Romeo and Juliet'?",
+      type: "single",
+      options: ["Charles Dickens", "Jane Austen", "William Shakespeare", "Mark Twain"],
+      correct: ["William Shakespeare"]
+    },
+    { // 4: Multi-Select (select correct fruits)
+      id: 4,
+      text: "Pick the citrus fruits:",
+      type: "multi",
+      options: ["Orange", "Apple", "Lemon", "Banana"],
+      correct: ["Orange", "Lemon"]
+    },
+    { // 5: Fill in the blanks
+      id: 5,
+      text: "The largest ocean on Earth is the ______ Ocean.",
+      type: "fill",
+      correct: ["Pacific", "pacific", "PACIFIC"]
+    },
+    { // 6: Single Select
+      id: 6,
+      text: "Which element has the chemical symbol 'O'?",
+      type: "single",
+      options: ["Gold", "Oxygen", "Osmium", "Hydrogen"],
+      correct: ["Oxygen"]
+    },
+    { // 7: Multi-Select
+      id: 7,
+      text: "Select the primary colors (in traditional RYB art):",
+      type: "multi",
+      options: ["Red", "Green", "Blue", "Yellow"],
+      correct: ["Red", "Blue", "Yellow"]
+    }
+  ];
+
+  // ---------- GAME STATE ----------
+  let currentIndex = 0;           // 0-based index of current question
+  let userAnswers = [];            // array of answers per question: for single->string, multi->array, fill->string
+  let quizFinished = false;
+  let totalQuestions = QUESTIONS.length;
+
+  // Helper to initialize userAnswers (empty strings/arrays)
+  function initAnswersState() {
+    userAnswers = [];
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const q = QUESTIONS[i];
+      if (q.type === "multi") userAnswers.push([]);
+      else userAnswers.push("");   // single or fill (empty string)
+    }
+  }
+
+  // check if current question answer is valid for navigation
+  function isCurrentAnswerValid() {
+    if (quizFinished) return false;
+    const q = QUESTIONS[currentIndex];
+    const ans = userAnswers[currentIndex];
+    if (q.type === "single") {
+      return ans !== "" && ans !== null;
+    } else if (q.type === "multi") {
+      return Array.isArray(ans) && ans.length > 0;
+    } else if (q.type === "fill") {
+      return typeof ans === "string" && ans.trim().length > 0;
+    }
+    return false;
+  }
+
+  // compute final score (0..total)
+  function computeScore() {
+    let score = 0;
+    for (let idx = 0; idx < QUESTIONS.length; idx++) {
+      const q = QUESTIONS[idx];
+      const userAns = userAnswers[idx];
+      if (!userAns || (Array.isArray(userAns) && userAns.length === 0)) continue;
+      if (q.type === "single") {
+        // userAns is string, correct array[0]
+        if (userAns === q.correct[0]) score++;
+      } 
+      else if (q.type === "multi") {
+        // compare sets: both arrays same length and every correct item present
+        const correctSet = new Set(q.correct);
+        const userSet = new Set(userAns);
+        if (correctSet.size === userSet.size && 
+            [...correctSet].every(item => userSet.has(item))) {
+          score++;
+        }
+      } 
+      else if (q.type === "fill") {
+        // case-insensitive trim compare
+        const normalizedUser = userAns.trim().toLowerCase();
+        const isCorrect = q.correct.some(corr => corr.toLowerCase() === normalizedUser);
+        if (isCorrect) score++;
+      }
+    }
+    return score;
+  }
+
+  // navigate next
+  function goNext() {
+    if (quizFinished) return;
+    if (!isCurrentAnswerValid()) {
+      // gentle feedback: highlight missing answer
+      alert("⚠️ Please answer the current question before moving on!");
+      return;
+    }
+    if (currentIndex + 1 < totalQuestions) {
+      currentIndex++;
+      renderCurrentQuestion();
+    } else {
+      // finish quiz
+      finishQuiz();
+    }
+  }
+
+  function goPrev() {
+    if (quizFinished) return;
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderCurrentQuestion();
+    }
+  }
+
+  function finishQuiz() {
+    quizFinished = true;
+    renderResultScreen();
+  }
+
+  function restartQuiz() {
+    quizFinished = false;
+    currentIndex = 0;
+    initAnswersState();
+    renderCurrentQuestion();
+  }
+
+  // ----- Answer handling helpers -----
+  function handleSingleSelect(selectedValue) {
+    if (quizFinished) return;
+    userAnswers[currentIndex] = selectedValue;
+    renderCurrentQuestion();  // re-render to highlight selected
+  }
+
+  function handleMultiToggle(optionValue) {
+    if (quizFinished) return;
+    let currentMulti = userAnswers[currentIndex];
+    if (!Array.isArray(currentMulti)) currentMulti = [];
+    if (currentMulti.includes(optionValue)) {
+      currentMulti = currentMulti.filter(v => v !== optionValue);
+    } else {
+      currentMulti.push(optionValue);
+    }
+    userAnswers[currentIndex] = currentMulti;
+    renderCurrentQuestion();
+  }
+
+  function handleFillChange(value) {
+    if (quizFinished) return;
+    userAnswers[currentIndex] = value;
+    renderCurrentQuestion();   // live update (keeps input value)
+  }
+
+  // ---- rendering engine (dynamic) ----
+  function renderCurrentQuestion() {
+    const quizRoot = document.getElementById("quizRoot");
+    if (!quizRoot) return;
+    if (quizFinished) return;
+
+    const q = QUESTIONS[currentIndex];
+    const currentAnswer = userAnswers[currentIndex];
+    const progressPercent = ((currentIndex) / totalQuestions) * 100;
+
+    // Build options area based on type
+    let optionsHtml = "";
+    if (q.type === "single") {
+      optionsHtml = `<div class="multi-hint">🔘 Select one option</div>`;
+      q.options.forEach(opt => {
+        const isSelected = (currentAnswer === opt);
+        const selectedClass = isSelected ? "option-selected" : "";
+        optionsHtml += `
+          <div class="option-item ${selectedClass}" data-value="${opt.replace(/"/g, '&quot;')}">
+            <div class="option-prefix">${isSelected ? "✓" : "○"}</div>
+            <div class="option-text">${escapeHtml(opt)}</div>
+          </div>
+        `;
+      });
+    } 
+    else if (q.type === "multi") {
+      optionsHtml = `<div class="multi-hint">✅ Click to select all that apply (multiple choices)</div>`;
+      q.options.forEach(opt => {
+        const isSelected = Array.isArray(currentAnswer) && currentAnswer.includes(opt);
+        const selectedClass = isSelected ? "option-selected" : "";
+        optionsHtml += `
+          <div class="option-item ${selectedClass}" data-value="${opt.replace(/"/g, '&quot;')}">
+            <div class="option-prefix">${isSelected ? "☑" : "□"}</div>
+            <div class="option-text">${escapeHtml(opt)}</div>
+          </div>
+        `;
+      });
+    } 
+    else if (q.type === "fill") {
+      const inputValue = typeof currentAnswer === "string" ? currentAnswer : "";
+      optionsHtml = `
+        <div class="multi-hint">✏️ Type your answer in the box below</div>
+        <div class="option-item" style="cursor: default; background: #f9fbfe;">
+          <div class="option-prefix" style="background:#e6edfc;">📝</div>
+          <input type="text" id="fillBlankInput" class="fill-blank-input" placeholder="Your answer here..." value="${escapeHtml(inputValue)}" autocomplete="off">
+        </div>
+      `;
+    }
+
+    // build full html
+    const html = `
+      <div class="quiz-header">
+        <div class="quiz-title">🧠 QUIZ GAME</div>
+        <div class="score-badge">⭐ ${computeScore()} / ${totalQuestions}</div>
+      </div>
+      <div class="progress-area">
+        <span>📋 Question ${currentIndex+1} of ${totalQuestions}</span>
+        <div class="question-counter">${q.type === "single" ? "单选" : q.type === "multi" ? "多选" : "填空"}</div>
+      </div>
+      <div class="quiz-main">
+        <div class="question-text">${escapeHtml(q.text)}</div>
+        <div class="options-area" id="optionsDynamicArea">
+          ${optionsHtml}
+        </div>
+        <div class="nav-buttons">
+          <button ${currentIndex === 0 ? 'disabled' : ''} id="prevBtn">◀ PREV</button>
+          <button id="nextBtn" class="primary">${currentIndex === totalQuestions-1 ? 'FINISH ✓' : 'NEXT ▶'}</button>
+        </div>
+      </div>
+    `;
+
+    quizRoot.innerHTML = html;
+
+    // attach event listeners after DOM injection
+    if (q.type === "single") {
+      const optionDivs = document.querySelectorAll('.option-item');
+      optionDivs.forEach(div => {
+        const value = div.getAttribute('data-value');
+        div.addEventListener('click', (e) => {
+          // avoid if clicking children bubbles
+          e.stopPropagation();
+          handleSingleSelect(value);
+        });
+      });
+    } 
+    else if (q.type === "multi") {
+      const optionDivs = document.querySelectorAll('.option-item');
+      optionDivs.forEach(div => {
+        const value = div.getAttribute('data-value');
+        div.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleMultiToggle(value);
+        });
+      });
+    } 
+    else if (q.type === "fill") {
+      const inputField = document.getElementById('fillBlankInput');
+      if (inputField) {
+        inputField.addEventListener('input', (e) => {
+          handleFillChange(e.target.value);
+        });
+        // Also focus to improve UX
+        inputField.focus();
+      }
+    }
+
+    // attach navigation events
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    if (prevBtn) prevBtn.addEventListener('click', goPrev);
+    if (nextBtn) nextBtn.addEventListener('click', goNext);
+  }
+
+  // Result screen with detailed feedback and breakdown
+  function renderResultScreen() {
+    const quizRoot = document.getElementById("quizRoot");
+    const finalScore = computeScore();
+    const percentage = Math.round((finalScore / totalQuestions) * 100);
+    let message = "";
+    if (percentage === 100) message = "🏆 PERFECT! Absolute Genius! 🏆";
+    else if (percentage >= 80) message = "🎉 Amazing! You're a Quiz Master! 🎉";
+    else if (percentage >= 60) message = "👍 Good job! Keep learning! 👍";
+    else if (percentage >= 40) message = "📚 Not bad, review and try again!";
+    else message = "🌱 Keep practicing, you'll improve! 🌱";
+
+    // build detailed answer summary
+    let summaryHtml = `<div style="text-align:left; background:#f8faff; padding: 1rem; border-radius: 1.5rem; margin-top: 1rem; max-height: 280px; overflow-y: auto;">`;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const q = QUESTIONS[i];
+      const userAns = userAnswers[i];
+      let isCorrect = false;
+      let userDisplay = "";
+      if (q.type === "single") {
+        isCorrect = (userAns === q.correct[0]);
+        userDisplay = userAns || "(no answer)";
+      } else if (q.type === "multi") {
+        const correctSet = new Set(q.correct);
+        const userSet = new Set(userAns || []);
+        isCorrect = (correctSet.size === userSet.size && [...correctSet].every(v => userSet.has(v)));
+        userDisplay = (userAns && userAns.length) ? userAns.join(", ") : "(none selected)";
+      } else {
+        const norm = userAns ? userAns.trim().toLowerCase() : "";
+        isCorrect = q.correct.some(c => c.toLowerCase() === norm);
+        userDisplay = userAns ? userAns : "(blank)";
+      }
+      const correctAnsDisplay = q.type === "multi" ? q.correct.join(", ") : q.correct[0];
+      const icon = isCorrect ? "✅" : "❌";
+      summaryHtml += `
+        <div style="margin: 0.7rem 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.6rem;">
+          <div><strong>Q${i+1}:</strong> ${escapeHtml(q.text.substring(0, 70))}${q.text.length>70 ? "..." : ""}</div>
+          <div style="font-size:0.85rem; margin-top: 4px;">${icon} Your answer: <span style="font-weight:500;">${escapeHtml(userDisplay)}</span> &nbsp; | &nbsp; ✔️ Correct: ${escapeHtml(correctAnsDisplay)}</div>
+        </div>
+      `;
+    }
+    summaryHtml += `</div>`;
+
+    const resultHtml = `
+      <div class="quiz-header">
+        <div class="quiz-title">📊 QUIZ RESULTS</div>
+        <div class="score-badge">🏅 ${finalScore} / ${totalQuestions}</div>
+      </div>
+      <div class="result-screen">
+        <div class="result-score">${percentage}%</div>
+        <div class="result-message">${message}</div>
+        <button class="restart-btn" id="restartQuizBtn">🔄 PLAY AGAIN</button>
+        <hr />
+        <h3 style="color:#1e2a5e; margin-bottom: 0.8rem;">📋 Detailed Review</h3>
+        ${summaryHtml}
+      </div>
+    `;
+    quizRoot.innerHTML = resultHtml;
+    const restartBtn = document.getElementById('restartQuizBtn');
+    if (restartBtn) restartBtn.addEventListener('click', () => restartQuiz());
+  }
+
+  // Helper to escape HTML
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+
+  // initialize game on page load
+  function initGame() {
+    initAnswersState();
+    quizFinished = false;
+    currentIndex = 0;
+    renderCurrentQuestion();
+  }
+
+  initGame();
+</script>
+</body>
+</html>

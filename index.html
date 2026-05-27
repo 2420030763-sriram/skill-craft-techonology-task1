@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Responsive Landing Page</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins', sans-serif;
+      scroll-behavior:smooth;
+    }
+
+    body{
+      background:#0d0d1f;
+      color:white;
+      overflow-x:hidden;
+    }
+
+    /* ================= NAVBAR ================= */
+
+    nav{
+      position:fixed;
+      width:100%;
+      top:0;
+      left:0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px 80px;
+      z-index:1000;
+      transition:0.4s ease;
+    }
+
+    nav.scrolled{
+      background:rgba(0,0,0,0.8);
+      backdrop-filter:blur(10px);
+      box-shadow:0 5px 15px rgba(0,0,0,0.3);
+      padding:15px 80px;
+    }
+
+    .logo{
+      font-size:30px;
+      font-weight:700;
+      color:#ff4b5c;
+      letter-spacing:2px;
+    }
+
+    .nav-links{
+      display:flex;
+      list-style:none;
+      gap:30px;
+    }
+
+    .nav-links li a{
+      color:white;
+      text-decoration:none;
+      font-size:18px;
+      position:relative;
+      transition:0.3s;
+    }
+
+    .nav-links li a::after{
+      content:'';
+      position:absolute;
+      left:0;
+      bottom:-5px;
+      width:0%;
+      height:3px;
+      background:#ff4b5c;
+      transition:0.4s;
+    }
+
+    .nav-links li a:hover{
+      color:#ff4b5c;
+    }
+
+    .nav-links li a:hover::after{
+      width:100%;
+    }
+
+    /* ================= HERO SECTION ================= */
+
+    .hero{
+      min-height:100vh;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:120px 80px;
+      background:
+      linear-gradient(rgba(10,10,30,0.9), rgba(10,10,30,0.9)),
+      url('https://images.unsplash.com/photo-1498050108023-c5249f4df085');
+      background-size:cover;
+      background-position:center;
+    }
+
+    .hero-left{
+      width:45%;
+    }
+
+    .task-box{
+      border:2px solid red;
+      padding:20px 40px;
+      display:inline-block;
+      margin-bottom:40px;
+    }
+
+    .task-box h1{
+      font-size:60px;
+      font-weight:700;
+    }
+
+    .hero-left h2{
+      font-size:75px;
+      font-weight:300;
+      line-height:1.1;
+    }
+
+    .hero-right{
+      width:45%;
+    }
+
+    .hero-right p{
+      font-size:28px;
+      line-height:1.7;
+      margin-bottom:30px;
+      color:#f1f1f1;
+    }
+
+    .btn{
+      display:inline-block;
+      padding:15px 35px;
+      background:#ff4b5c;
+      color:white;
+      text-decoration:none;
+      border-radius:40px;
+      font-size:18px;
+      transition:0.4s;
+    }
+
+    .btn:hover{
+      background:white;
+      color:#ff4b5c;
+      transform:translateY(-5px);
+    }
+
+    /* ================= ABOUT ================= */
+
+    section{
+      padding:100px 80px;
+    }
+
+    .section-title{
+      font-size:50px;
+      text-align:center;
+      margin-bottom:60px;
+      color:#ff4b5c;
+    }
+
+    .about{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:50px;
+      align-items:center;
+    }
+
+    .about img{
+      width:100%;
+      border-radius:20px;
+    }
+
+    .about-text p{
+      font-size:20px;
+      line-height:1.8;
+      color:#ddd;
+    }
+
+    /* ================= SERVICES ================= */
+
+    .services{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:30px;
+    }
+
+    .service-box{
+      background:#17172d;
+      padding:40px 30px;
+      border-radius:20px;
+      text-align:center;
+      transition:0.4s;
+      border:1px solid transparent;
+    }
+
+    .service-box:hover{
+      transform:translateY(-10px);
+      border:1px solid #ff4b5c;
+      box-shadow:0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .service-box i{
+      font-size:50px;
+      margin-bottom:20px;
+      color:#ff4b5c;
+    }
+
+    .service-box h3{
+      margin-bottom:15px;
+      font-size:25px;
+    }
+
+    .service-box p{
+      color:#ccc;
+      line-height:1.6;
+    }
+
+    /* ================= PROJECTS ================= */
+
+    .projects{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:30px;
+    }
+
+    .project-card{
+      background:#17172d;
+      border-radius:20px;
+      overflow:hidden;
+      transition:0.4s;
+    }
+
+    .project-card:hover{
+      transform:scale(1.03);
+    }
+
+    .project-card img{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+    }
+
+    .project-content{
+      padding:25px;
+    }
+
+    .project-content h3{
+      margin-bottom:15px;
+    }
+
+    .project-content p{
+      color:#ccc;
+      line-height:1.6;
+    }
+
+    /* ================= CONTACT ================= */
+
+    .contact{
+      max-width:700px;
+      margin:auto;
+      text-align:center;
+    }
+
+    .contact form{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .contact input,
+    .contact textarea{
+      padding:18px;
+      border:none;
+      border-radius:10px;
+      font-size:16px;
+      outline:none;
+    }
+
+    .contact textarea{
+      resize:none;
+      height:150px;
+    }
+
+    .contact button{
+      background:#ff4b5c;
+      color:white;
+      padding:15px;
+      border:none;
+      border-radius:10px;
+      font-size:18px;
+      cursor:pointer;
+      transition:0.4s;
+    }
+
+    .contact button:hover{
+      background:white;
+      color:#ff4b5c;
+    }
+
+    /* ================= FOOTER ================= */
+
+    footer{
+      background:#090914;
+      padding:30px;
+      text-align:center;
+      color:#aaa;
+    }
+
+    .social-icons{
+      margin-top:20px;
+    }
+
+    .social-icons a{
+      color:white;
+      margin:0 10px;
+      font-size:22px;
+      transition:0.3s;
+    }
+
+    .social-icons a:hover{
+      color:#ff4b5c;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media(max-width:950px){
+
+      nav{
+        padding:20px 30px;
+      }
+
+      nav.scrolled{
+        padding:15px 30px;
+      }
+
+      .hero{
+        flex-direction:column;
+        text-align:center;
+        padding:150px 30px 80px;
+      }
+
+      .hero-left,
+      .hero-right{
+        width:100%;
+      }
+
+      .hero-left h2{
+        font-size:50px;
+        margin-bottom:30px;
+      }
+
+      .hero-right p{
+        font-size:22px;
+      }
+
+      .about{
+        grid-template-columns:1fr;
+      }
+
+      .nav-links{
+        gap:15px;
+      }
+
+    }
+
+    @media(max-width:600px){
+
+      .hero-left h2{
+        font-size:38px;
+      }
+
+      .hero-right p{
+        font-size:18px;
+      }
+
+      .task-box h1{
+        font-size:35px;
+      }
+
+      .section-title{
+        font-size:38px;
+      }
+
+      nav{
+        flex-direction:column;
+        gap:15px;
+      }
+
+      .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+
+  <nav id="navbar">
+
+    <div class="logo">TASK 01</div>
+
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+  </nav>
+
+  <!-- ================= HERO ================= -->
+
+  <section class="hero" id="home">
+
+    <div class="hero-left">
+
+      <div class="task-box">
+        <h1>TASK 01</h1>
+      </div>
+
+      <h2>
+        RESPONSIVE <br>
+        LANDING PAGE
+      </h2>
+
+    </div>
+
+    <div class="hero-right">
+
+      <p>
+        Create an interactive navigation menu that changes color or style when scrolled or hovering over menu items.
+      </p>
+
+      <p>
+        The navigation menu remains fixed and visible on all pages for better user experience.
+      </p>
+
+      <a href="#services" class="btn">Explore More</a>
+
+    </div>
+
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+
+  <section id="about">
+
+    <h1 class="section-title">About Us</h1>
+
+    <div class="about">
+
+      <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d"
+      alt="About Image">
+
+      <div class="about-text">
+
+        <p>
+          This project demonstrates a fully responsive landing page using HTML, CSS, and JavaScript.
+        </p>
+
+        <br>
+
+        <p>
+          The navigation bar changes style while scrolling and includes beautiful hover animations.
+        </p>
+
+        <br>
+
+        <p>
+          The design is modern, mobile-friendly, and suitable for portfolios, startups, and company websites.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+
+  <section id="services">
+
+    <h1 class="section-title">Our Services</h1>
+
+    <div class="services">
+
+      <div class="service-box">
+        <i class="fa-solid fa-code"></i>
+        <h3>Web Development</h3>
+        <p>Create modern responsive websites with latest technologies.</p>
+      </div>
+
+      <div class="service-box">
+        <i class="fa-solid fa-mobile-screen"></i>
+        <h3>App Design</h3>
+        <p>Build attractive UI/UX designs for mobile applications.</p>
+      </div>
+
+      <div class="service-box">
+        <i class="fa-solid fa-palette"></i>
+        <h3>Graphic Design</h3>
+        <p>Creative logos, banners, posters, and social media designs.</p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+
+  <section id="projects">
+
+    <h1 class="section-title">Projects</h1>
+
+    <div class="projects">
+
+      <div class="project-card">
+
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f">
+
+        <div class="project-content">
+          <h3>Portfolio Website</h3>
+          <p>Responsive personal portfolio website with animations.</p>
+        </div>
+
+      </div>
+
+      <div class="project-card">
+
+        <img src="https://images.unsplash.com/photo-1551434678-e076c223a692">
+
+        <div class="project-content">
+          <h3>Business Website</h3>
+          <p>Professional business landing page for startups.</p>
+        </div>
+
+      </div>
+
+      <div class="project-card">
+
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085">
+
+        <div class="project-content">
+          <h3>Creative Dashboard</h3>
+          <p>Modern admin dashboard design with interactive UI.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+
+  <section id="contact">
+
+    <h1 class="section-title">Contact Us</h1>
+
+    <div class="contact">
+
+      <form>
+
+        <input type="text" placeholder="Enter Your Name" required>
+
+        <input type="email" placeholder="Enter Your Email" required>
+
+        <textarea placeholder="Enter Your Message"></textarea>
+
+        <button type="submit">Send Message</button>
+
+      </form>
+
+    </div>
+
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+
+  <footer>
+
+    <h2>Responsive Landing Page</h2>
+
+    <p>Designed using HTML, CSS & JavaScript</p>
+
+    <div class="social-icons">
+
+      <a href="#"><i class="fa-brands fa-facebook"></i></a>
+
+      <a href="#"><i class="fa-brands fa-instagram"></i></a>
+
+      <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+
+      <a href="#"><i class="fa-brands fa-github"></i></a>
+
+    </div>
+
+  </footer>
+
+  <!-- ================= JAVASCRIPT ================= -->
+
+  <script>
+
+    // Navbar background on scroll
+
+    window.addEventListener("scroll", function(){
+
+      let navbar = document.getElementById("navbar");
+
+      navbar.classList.toggle("scrolled", window.scrollY > 50);
+
+    });
+
+  </script>
+
+</body>
+</html>

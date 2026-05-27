@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | House Price Predictor - Linear Regression Model</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4f8 0%, #e8edf3 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.8rem 1.5rem;
+            color: #1a2e3f;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.08);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c7a5e;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1a4d6b, #2b7a5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .sub {
+            color: #5a7b97;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* main grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.12);
+            transition: transform 0.2s;
+            border: 1px solid #eef2f7;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            padding: 1.2rem 1.5rem;
+            background: #fafcfd;
+            border-bottom: 2px solid #eef2f7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #2c5a78;
+        }
+
+        .card-header i {
+            font-size: 1.4rem;
+            color: #2b7a5e;
+        }
+
+        .card-body {
+            padding: 1.3rem 1.5rem;
+        }
+
+        /* form styles */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #5f7f9c;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f8fbfe;
+            border: 1px solid #cbdde6;
+            border-radius: 1rem;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2b7a5e;
+            box-shadow: 0 0 0 3px rgba(43, 122, 94, 0.1);
+        }
+
+        .input-wrapper i {
+            padding: 0.7rem 0 0.7rem 1rem;
+            color: #8aa9c2;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: none;
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            outline: none;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .btn {
+            background: linear-gradient(100deg, #2b7a5e, #1e5e47);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 6px 14px rgba(43, 122, 94, 0.3);
+        }
+
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #e8f3ef, #dde9e4);
+            border-radius: 1.2rem;
+            text-align: center;
+        }
+
+        .predicted-price {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1e5e47;
+        }
+
+        .price-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #f8fbfe;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+            border: 1px solid #eef2f7;
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #2b7a5e;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #6c8faa;
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 320px;
+            overflow-y: auto;
+            border-radius: 1rem;
+            border: 1px solid #eef2f7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        th {
+            background: #f0f4f9;
+            padding: 0.7rem;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            color: #2c5a78;
+        }
+
+        td {
+            padding: 0.6rem 0.7rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .coefficient-box {
+            background: #f0f4f9;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .model-metrics {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #7e9bb5;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">
+            <i class="fas fa-chart-line"></i> SkillCraft Technology · Machine Learning Studio
+        </div>
+        <h1>🏠 House Price Predictor</h1>
+        <div class="sub">Linear Regression Model — Predict prices based on Sq. Footage, Bedrooms & Bathrooms</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Prediction Panel -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calculator"></i>
+                <span>Enter Property Details</span>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label><i class="fas fa-vector-square"></i> Square Footage (sq ft)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-chart-area"></i>
+                        <input type="number" id="sqft" value="1800" step="100" placeholder="e.g., 1800">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-bed"></i> Number of Bedrooms</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-bed"></i>
+                        <input type="number" id="bedrooms" value="3" step="1" min="1" max="8">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-bath"></i> Number of Bathrooms</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-bath"></i>
+                        <input type="number" id="bathrooms" value="2" step="1" min="1" max="6">
+                    </div>
+                </div>
+                <button class="btn" id="predictBtn">
+                    <i class="fas fa-chart-line"></i> Predict House Price
+                </button>
+                <div class="result-box" id="resultBox">
+                    <div class="price-label">Estimated Market Price</div>
+                    <div class="predicted-price" id="predictedPrice">$---</div>
+                    <div style="font-size:0.7rem; margin-top:0.3rem;">Based on trained linear regression model</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Insights & Metrics -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-brain"></i>
+                <span>Model Performance & Coefficients</span>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="r2Score">--</div>
+                        <div class="stat-label">R² Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="rmse">--</div>
+                        <div class="stat-label">RMSE ($)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mae">--</div>
+                        <div class="stat-label">MAE ($)</div>
+                    </div>
+                </div>
+                <div class="coefficient-box">
+                    <strong><i class="fas fa-chart-simple"></i> Regression Equation:</strong><br>
+                    <span id="equation">Price = β₀ + β₁·SqFt + β₂·Bedrooms + β₃·Bathrooms</span>
+                    <div style="margin-top: 8px; font-size:0.75rem;">
+                        <span id="coeffDisplay"></span>
+                    </div>
+                </div>
+                <div class="model-metrics">
+                    <div><i class="fas fa-database"></i> Training samples: <strong id="trainSize">0</strong></div>
+                    <div><i class="fas fa-chart-line"></i> Features: 3 (SqFt, Beds, Baths)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Preview & Actual vs Predicted Visualization -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-table"></i>
+                <span>Training Dataset Preview</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrapper">
+                    <table id="datasetTable">
+                        <thead>
+                            <tr><th>SqFt</th><th>Bedrooms</th><th>Bathrooms</th><th>Actual Price ($)</th><th>Predicted ($)</th></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="insight-text" style="margin-top:0.8rem; font-size:0.7rem; color:#5f7f9c;">
+                    <i class="fas fa-info-circle"></i> 100+ synthetic house records generated from realistic US housing patterns.
+                </div>
+            </div>
+        </div>
+
+        <!-- Actual vs Predicted Scatter Plot -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-scatter"></i>
+                <span>Actual vs Predicted Prices</span>
+            </div>
+            <div class="card-body">
+                <canvas id="scatterPlot" height="250" style="max-height: 260px; width:100%"></canvas>
+                <div class="insight-text" style="margin-top:0.8rem; font-size:0.7rem; text-align:center;">
+                    Each point represents a house in training set. Closer to diagonal = better predictions.
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-chart-line"></i> Multiple Linear Regression model trained on house price dataset | Features: Square Footage, Bedrooms, Bathrooms
+    </footer>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // SYNTHETIC HOUSING DATASET (Realistic US Market)
+    // Generated using realistic coefficients: Base ~50k, 120$/sqft, +30k/bedroom, +25k/bathroom + noise
+    // ------------------------------------------------------------------
+    function generateHouseData(n = 120) {
+        const data = [];
+        for (let i = 0; i < n; i++) {
+            // realistic ranges: sqft 700-4500, beds 1-6, baths 1-4.5
+            let sqft = 700 + Math.random() * 3800;
+            let bedrooms = Math.floor(1 + Math.random() * 5.5);
+            let bathrooms = Math.floor(1 + Math.random() * 4);
+            if (bathrooms > bedrooms + 1.5) bathrooms = bedrooms + 1;
+            
+            // Base price formula: $75,000 base + $135 per sqft + $28,000 per bedroom + $22,000 per bathroom
+            let basePrice = 75000 + (sqft * 135) + (bedrooms * 28000) + (bathrooms * 22000);
+            // Add random noise (market variation)
+            let noise = (Math.random() - 0.5) * 38000;
+            let price = Math.max(85000, Math.round(basePrice + noise));
+            
+            data.push({ sqft: Math.round(sqft), bedrooms, bathrooms, price });
+        }
+        return data;
+    }
+    
+    const dataset = generateHouseData(135);
+    
+    // Multiple Linear Regression using Normal Equation (OLS)
+    function trainLinearRegression(data) {
+        // features: sqft, bedrooms, bathrooms. add intercept term.
+        const X = data.map(d => [1, d.sqft, d.bedrooms, d.bathrooms]);
+        const y = data.map(d => d.price);
+        
+        // Compute (X^T X)^-1 X^T y
+        function matTranspose(mat) {
+            return mat[0].map((_, colIdx) => mat.map(row => row[colIdx]));
+        }
+        function matMultiply(A, B) {
+            const rowsA = A.length, colsA = A[0].length, colsB = B[0].length;
+            let result = Array(rowsA).fill().map(() => Array(colsB).fill(0));
+            for (let i = 0; i < rowsA; i++) {
+                for (let j = 0; j < colsB; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < colsA; k++) sum += A[i][k] * B[k][j];
+                    result[i][j] = sum;
+                }
+            }
+            return result;
+        }
+        function matInverse(matrix) {
+            // Gauss-Jordan for 4x4 (since 4 features)
+            const n = matrix.length;
+            let augmented = matrix.map((row, i) => [...row, ...(i === 0 ? [1,0,0,0] : i===1 ? [0,1,0,0] : i===2 ? [0,0,1,0] : [0,0,0,1])]);
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let j = i+1; j < n; j++) if (Math.abs(augmented[j][i]) > Math.abs(augmented[maxRow][i])) maxRow = j;
+                [augmented[i], augmented[maxRow]] = [augmented[maxRow], augmented[i]];
+                let pivot = augmented[i][i];
+                if (Math.abs(pivot) < 1e-8) continue;
+                for (let k = 0; k < 2*n; k++) augmented[i][k] /= pivot;
+                for (let j = 0; j < n; j++) {
+                    if (j !== i) {
+                        let factor = augmented[j][i];
+                        for (let k = 0; k < 2*n; k++) augmented[j][k] -= factor * augmented[i][k];
+                    }
+                }
+            }
+            return augmented.map(row => row.slice(n));
+        }
+        
+        const Xt = matTranspose(X);
+        const XtX = matMultiply(Xt, X);
+        const XtX_inv = matInverse(XtX);
+        const XtY = matMultiply(Xt, y.map(v => [v]));
+        const beta = matMultiply(XtX_inv, XtY).map(row => row[0]);
+        return { intercept: beta[0], coef_sqft: beta[1], coef_bed: beta[2], coef_bath: beta[3], coefficients: beta };
+    }
+    
+    // Train model
+    let model = trainLinearRegression(dataset);
+    let intercept = model.intercept;
+    let coefSqft = model.coef_sqft;
+    let coefBed = model.coef_bed;
+    let coefBath = model.coef_bath;
+    
+    function predictPrice(sqft, bedrooms, bathrooms) {
+        return intercept + (coefSqft * sqft) + (coefBed * bedrooms) + (coefBath * bathrooms);
+    }
+    
+    // Model Evaluation Metrics
+    function computeMetrics(data) {
+        let yTrue = [], yPred = [];
+        data.forEach(d => {
+            let pred = predictPrice(d.sqft, d.bedrooms, d.bathrooms);
+            yTrue.push(d.price);
+            yPred.push(pred);
+        });
+        const n = yTrue.length;
+        const ssRes = yTrue.reduce((sum, actual, i) => sum + Math.pow(actual - yPred[i], 2), 0);
+        const meanActual = yTrue.reduce((a,b) => a+b,0)/n;
+        const ssTot = yTrue.reduce((sum, actual) => sum + Math.pow(actual - meanActual, 2), 0);
+        const r2 = 1 - (ssRes / ssTot);
+        const rmse = Math.sqrt(ssRes / n);
+        const mae = yTrue.reduce((sum, actual, i) => sum + Math.abs(actual - yPred[i]), 0) / n;
+        return { r2, rmse, mae };
+    }
+    
+    let metrics = computeMetrics(dataset);
+    
+    // Update UI with metrics
+    document.getElementById("r2Score").innerText = metrics.r2.toFixed(3);
+    document.getElementById("rmse").innerText = "$" + Math.round(metrics.rmse).toLocaleString();
+    document.getElementById("mae").innerText = "$" + Math.round(metrics.mae).toLocaleString();
+    document.getElementById("trainSize").innerText = dataset.length;
+    
+    // Equation display
+    document.getElementById("equation").innerHTML = `Price = ${intercept.toFixed(0)} + ${coefSqft.toFixed(2)}·SqFt + ${coefBed.toFixed(2)}·Bedrooms + ${coefBath.toFixed(2)}·Bathrooms`;
+    document.getElementById("coeffDisplay").innerHTML = `β₀ = $${intercept.toFixed(0)} | β₁(SqFt) = $${coefSqft.toFixed(2)}/sqft | β₂(Bed) = $${coefBed.toFixed(0)} | β₃(Bath) = $${coefBath.toFixed(0)}`;
+    
+    // Populate dataset table (first 12 rows)
+    function renderTable() {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        const preview = dataset.slice(0, 12);
+        preview.forEach(row => {
+            let pred = predictPrice(row.sqft, row.bedrooms, row.bathrooms);
+            let tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${row.sqft}</td><td>${row.bedrooms}</td><td>${row.bathrooms}</td>
+                <td>$${row.price.toLocaleString()}</td>
+                <td>$${Math.round(pred).toLocaleString()}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    renderTable();
+    
+    // Scatter Plot: Actual vs Predicted
+    let scatterCtx = document.getElementById('scatterPlot').getContext('2d');
+    let scatterChart;
+    function updateScatterPlot() {
+        let actuals = [], preds = [];
+        dataset.forEach(d => {
+            actuals.push(d.price);
+            preds.push(predictPrice(d.sqft, d.bedrooms, d.bathrooms));
+        });
+        const points = actuals.map((a, idx) => ({ x: a, y: preds[idx] }));
+        if (scatterChart) scatterChart.destroy();
+        scatterChart = new Chart(scatterCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Actual vs Predicted',
+                    data: points,
+                    backgroundColor: '#2b7a5e',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    showLine: false
+                }, {
+                    label: 'Perfect Prediction Line',
+                    data: [{ x: Math.min(...actuals), y: Math.min(...actuals) }, { x: Math.max(...actuals), y: Math.max(...actuals) }],
+                    type: 'line',
+                    borderColor: '#c25d3a',
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: { title: { display: true, text: 'Actual Price ($)', font: { size: 10 } }, ticks: { callback: v => '$' + v/1000 + 'k' } },
+                    y: { title: { display: true, text: 'Predicted Price ($)', font: { size: 10 } }, ticks: { callback: v => '$' + v/1000 + 'k' } }
+                },
+                plugins: { tooltip: { callbacks: { label: ctx => `Actual: $${ctx.parsed.x.toLocaleString()}, Predicted: $${ctx.parsed.y.toLocaleString()}` } } }
+            }
+        });
+    }
+    updateScatterPlot();
+    
+    // Prediction logic
+    function handlePrediction() {
+        let sqft = parseFloat(document.getElementById("sqft").value);
+        let bedrooms = parseFloat(document.getElementById("bedrooms").value);
+        let bathrooms = parseFloat(document.getElementById("bathrooms").value);
+        if (isNaN(sqft) || sqft <= 0) sqft = 1500;
+        if (isNaN(bedrooms) || bedrooms < 1) bedrooms = 2;
+        if (isNaN(bathrooms) || bathrooms < 1) bathrooms = 1.5;
+        
+        let price = predictPrice(sqft, bedrooms, bathrooms);
+        let formattedPrice = "$" + Math.round(price).toLocaleString();
+        document.getElementById("predictedPrice").innerHTML = formattedPrice;
+        
+        // Add subtle animation
+        const resultDiv = document.getElementById("resultBox");
+        resultDiv.style.transform = "scale(1.02)";
+        setTimeout(() => { resultDiv.style.transform = "scale(1)"; }, 150);
+    }
+    
+    document.getElementById("predictBtn").addEventListener("click", handlePrediction);
+    document.getElementById("sqft").addEventListener("input", handlePrediction);
+    document.getElementById("bedrooms").addEventListener("input", handlePrediction);
+    document.getElementById("bathrooms").addEventListener("input", handlePrediction);
+    
+    // Initial prediction
+    handlePrediction();
+    
+    // Dynamic insight updates based on coefficients
+    console.log("Model trained with R² =", metrics.r2);
+</script>
+</body>
+</html>
